@@ -1137,4 +1137,144 @@
     </Setter>
   </Style>
 
+  <!--  A setinha do campo de número: só o ícone, apagado até o mouse passar; não rouba o foco do texto  -->
+  <Style x:Key="Uzor.SpinButton" TargetType="RepeatButton">
+    <Setter Property="Focusable" Value="False" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="Delay" Value="400" />
+    <Setter Property="Interval" Value="60" />
+    <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="RepeatButton">
+          <Border
+            x:Name="Bg"
+            Background="Transparent"
+            CornerRadius="{StaticResource Radius.Sm}">
+            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Setter TargetName="Bg" Property="Background" Value="{DynamicResource Hover.RowBrush}" />
+              <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}" />
+            </Trigger>
+            <Trigger Property="IsPressed" Value="True">
+              <Setter TargetName="Bg" Property="Background" Value="{DynamicResource Button.PressedBrush}" />
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!--  O texto de dentro do campo de número: só o texto, o fundo é o do campo  -->
+  <Style x:Key="Uzor.NumberField.Text" TargetType="hc:TextBox">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+    <Setter Property="Typography.NumeralAlignment" Value="Tabular" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="hc:TextBox">
+          <ScrollViewer
+            x:Name="PART_ContentHost"
+            VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+            Focusable="False"
+            HorizontalScrollBarVisibility="Hidden"
+            VerticalScrollBarVisibility="Hidden" />
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!--
+    Campo de número (hc:NumericUpDown, 15/12/2026): o campo dos de texto (fundo translúcido, sem borda, raio 4, 28 de
+    altura), o número alinhado (Tabular) e as duas setinhas empilhadas na direita. Roda do mouse e setas do teclado
+    são do próprio HandyControl; só leitura some com as setinhas. Implícito: todo hc:NumericUpDown sai assim.
+  -->
+  <Style x:Key="Uzor.NumberField" TargetType="hc:NumericUpDown">
+    <Setter Property="Height" Value="{StaticResource Control.Height}" />
+    <Setter Property="Padding" Value="8,0,2,0" />
+    <Setter Property="Background" Value="{DynamicResource Button.BackgroundBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}" />
+    <Setter Property="CaretBrush" Value="{DynamicResource PrimaryTextBrush}" />
+    <Setter Property="SelectionBrush" Value="{DynamicResource PrimaryBrush}" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="FontSize" Value="{StaticResource FontSize.Body}" />
+    <Setter Property="HorizontalContentAlignment" Value="Left" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+    <Setter Property="SnapsToDevicePixels" Value="True" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="hc:NumericUpDown">
+          <Border
+            x:Name="Field"
+            Background="{TemplateBinding Background}"
+            CornerRadius="{StaticResource Radius.Sm}">
+            <Grid>
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+              </Grid.ColumnDefinitions>
+              <hc:TextBox
+                x:Name="PART_TextBox"
+                Margin="{TemplateBinding Padding}"
+                HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
+                CaretBrush="{TemplateBinding CaretBrush}"
+                FontSize="{TemplateBinding FontSize}"
+                Foreground="{TemplateBinding Foreground}"
+                IsReadOnly="{TemplateBinding IsReadOnly}"
+                SelectionBrush="{TemplateBinding SelectionBrush}"
+                Style="{StaticResource Uzor.NumberField.Text}" />
+              <Grid
+                x:Name="Spin"
+                Grid.Column="1"
+                Width="16"
+                Margin="0,3,3,3">
+                <Grid.RowDefinitions>
+                  <RowDefinition Height="*" />
+                  <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+                <RepeatButton Command="hc:ControlCommands.Prev" Style="{StaticResource Uzor.SpinButton}">
+                  <iconPacks:PackIconPhosphorIcons
+                    Width="8"
+                    Height="8"
+                    Kind="CaretUpBold" />
+                </RepeatButton>
+                <RepeatButton
+                  Grid.Row="1"
+                  Command="hc:ControlCommands.Next"
+                  Style="{StaticResource Uzor.SpinButton}">
+                  <iconPacks:PackIconPhosphorIcons
+                    Width="8"
+                    Height="8"
+                    Kind="CaretDownBold" />
+                </RepeatButton>
+              </Grid>
+            </Grid>
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Setter TargetName="Field" Property="Background" Value="{DynamicResource Button.HoverBrush}" />
+            </Trigger>
+            <Trigger Property="IsKeyboardFocusWithin" Value="True">
+              <Setter TargetName="Field" Property="Background" Value="{DynamicResource Button.HoverBrush}" />
+            </Trigger>
+            <Trigger Property="IsReadOnly" Value="True">
+              <Setter TargetName="Spin" Property="Visibility" Value="Collapsed" />
+              <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}" />
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+              <Setter Property="Opacity" Value="0.4" />
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <Style BasedOn="{StaticResource Uzor.NumberField}" TargetType="hc:NumericUpDown" />
+
 </ResourceDictionary>
