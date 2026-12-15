@@ -28,8 +28,11 @@ namespace Uzor.Wpf.Behaviors
   /// algum gatilho do estilo deixa o texto mais pesado, a medida usa o mais pesado. Coluna de modelo (chip, barra,
   /// ícone), de estrela ou com largura em pixel no XAML fica como está.</para>
   ///
+  /// <para><b>Nunca menor que o texto.</b> A medida vira o MinWidth da coluna: sem espaço, cede a coluna de estrela, e se
+  /// nem ela dá conta a grade rola pro lado, em vez de espremer a coluna e cortar o valor (15/12/2026).</para>
+  ///
   /// <para><b>A largura de quem arrastou vale.</b> A coluna ajustada aqui guarda a largura que recebeu
-  /// (<see cref="IsFitted"/>); se a pessoa arrasta, a largura muda e a coluna deixa de ser daqui. Quem salva o layout
+  /// (<see cref="IsFitted"/>); se a pessoa arrasta (pra mais), a largura muda e a coluna deixa de ser daqui. Quem salva o layout
   /// das colunas pergunta <see cref="IsFitted"/> pra não gravar a medida como se fosse escolha da pessoa.</para>
   /// </summary>
   public static class ColumnFit
@@ -64,6 +67,10 @@ namespace Uzor.Wpf.Behaviors
       var medida = GetFittedWidth(column);
       return !double.IsNaN(medida) && column.Width.IsAbsolute && Math.Abs(column.Width.Value - medida) < 0.5;
     }
+
+    /// <summary>O MinWidth que a coluna tinha antes da primeira medida (NaN = nunca medida): volta antes de medir de novo.</summary>
+    private static readonly DependencyProperty OriginalMinWidthProperty = DependencyProperty.RegisterAttached(
+      "OriginalMinWidth", typeof(double), typeof(ColumnFit), new PropertyMetadata(double.NaN));
 
     private static readonly DependencyProperty ItemsHandlerProperty = DependencyProperty.RegisterAttached(
       "ItemsHandler", typeof(NotifyCollectionChangedEventHandler), typeof(ColumnFit));
@@ -139,9 +146,14 @@ namespace Uzor.Wpf.Behaviors
       if (textos.Count == 0)
         return;
 
-      // Auto de novo (zera o que a grade já tinha medido), e a medida dela - título e linhas visíveis - no próximo layout
+      // Auto de novo (zera o que a grade já tinha medido), e a medida dela - título e linhas visíveis - no próximo layout.
+      // O mínimo volta ao de antes da medida: o texto mais comprido pode ter ficado menor.
       foreach (var coluna in textos.Keys)
+      {
+        if (coluna.GetValue(OriginalMinWidthProperty) is double minimo && !double.IsNaN(minimo))
+          coluna.MinWidth = minimo;
         coluna.Width = DataGridLength.Auto;
+      }
 
       EventHandler? depois = null;
       depois = (_, _) =>
@@ -185,6 +197,12 @@ namespace Uzor.Wpf.Behaviors
         var daGrade = double.IsNaN(coluna.Width.DesiredValue) ? coluna.ActualWidth : coluna.Width.DesiredValue;
         var teto = double.IsInfinity(coluna.MaxWidth) ? MaxWidthDefault : coluna.MaxWidth;
         var largura = Math.Ceiling(Math.Max(coluna.MinWidth, Math.Min(teto, Math.Max(daGrade, folga + maior))));
+        // A medida vira o mínimo (15/12/2026, "as colunas ficam curtas, não mostram a coisa inteira, eu odeio isso"): sem
+        // espaço, a grade espremia a coluna até o MinWidth e cortava o valor. Agora quem cede é a coluna de estrela, e
+        // se nem ela dá conta, a grade rola pro lado em vez de cortar.
+        if (double.IsNaN((double)coluna.GetValue(OriginalMinWidthProperty)))
+          coluna.SetValue(OriginalMinWidthProperty, coluna.MinWidth);
+        coluna.MinWidth = largura;
         coluna.Width = new DataGridLength(largura);
         SetFittedWidth(coluna, largura);
       }
