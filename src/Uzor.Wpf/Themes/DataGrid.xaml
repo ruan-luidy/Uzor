@@ -224,6 +224,28 @@
   </Style>
 
   <!--
+    A célula onde o teclado está (17/12/2026, "pelo teclado ... direita esquerda eu não saber qual célula eu to
+    selecionado"): um contorno azul em volta dela. É o FocusVisualStyle, que o WPF só desenha quando a última entrada foi
+    do TECLADO (setas, Tab, Enter): clicando com o mouse nada aparece, e a tela fica como sempre. O contorno fica dentro do
+    destaque da linha (2 px em cima e embaixo) e com a mesma folga dos dois lados do separador da coluna.
+  -->
+  <Style x:Key="Grid.CellFocusVisual">
+    <Setter Property="Control.Template">
+      <Setter.Value>
+        <ControlTemplate>
+          <Rectangle
+            Margin="2,2,3,2"
+            RadiusX="4"
+            RadiusY="4"
+            SnapsToDevicePixels="True"
+            Stroke="{DynamicResource PrimaryBrush}"
+            StrokeThickness="1.5" />
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!--
     Célula transparente (o fundo é o da linha), texto sempre na cor normal. O separador de coluna é desenhado aqui,
     da altura inteira da linha (emenda com o de cima e o de baixo numa linha só); só a última coluna sai sem.
   -->
@@ -232,7 +254,7 @@
     BasedOn="{StaticResource DataGridCellStyle.Small}"
     TargetType="DataGridCell">
     <Setter Property="Background" Value="Transparent" />
-    <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+    <Setter Property="FocusVisualStyle" Value="{StaticResource Grid.CellFocusVisual}" />
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="DataGridCell">
