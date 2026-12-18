@@ -136,9 +136,21 @@ namespace Uzor.Wpf.Controls
         ? item.ToString()
         : item.GetType().GetProperty(DisplayMemberPath)?.GetValue(item)?.ToString()) ?? string.Empty;
 
-    /// <summary>O zoom e o fade do menu de botão direito (o ContextMenu do Components.xaml), a cada vez que abre.</summary>
+    /// <summary>
+    /// O zoom e o fade do menu de botão direito (o ContextMenu do Components.xaml), a cada vez que abre. A animação só
+    /// começa no primeiro quadro desenhado, com o cartão escondido até lá: na primeira abertura (a janela do popup, a
+    /// lista e a sombra montando) o relógio corria antes do quadro sair e o menu aparecia já no meio do zoom, aos trancos.
+    /// </summary>
     private void DropDown_Opened(object? sender, EventArgs e)
     {
+      Card.BeginAnimation(OpacityProperty, null);
+      Card.Opacity = 0;
+      CompositionTarget.Rendering += Animate;
+    }
+
+    private void Animate(object? sender, EventArgs e)
+    {
+      CompositionTarget.Rendering -= Animate;
       var ease = new CubicEase { EasingMode = EasingMode.EaseOut };
       var duration = TimeSpan.FromMilliseconds(130);
       var scale = (ScaleTransform)Card.RenderTransform;
